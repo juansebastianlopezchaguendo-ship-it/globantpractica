@@ -1,0 +1,145 @@
+-- =======================================
+-- Activar extensión para UUID
+-- =======================================
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- =======================================
+-- TABLA: Regional
+-- =======================================
+CREATE TABLE Regional (
+    idRegional UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(100) NOT NULL
+);
+
+-- =======================================
+-- TABLA: Departamento
+-- =======================================
+CREATE TABLE Departamento (
+    idDepartamento UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(100) NOT NULL,
+    idRegional UUID REFERENCES Regional(idRegional) ON DELETE CASCADE
+);
+
+-- =======================================
+-- TABLA: Rol
+-- =======================================
+CREATE TABLE Rol (
+    idRol UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(50) NOT NULL
+);
+
+-- =======================================
+-- TABLA: Usuario
+-- =======================================
+CREATE TABLE Usuario (
+    idUsuario UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100),
+    documento VARCHAR(50),
+    tipoDoc VARCHAR(20),
+    estado VARCHAR(50),
+    idRol UUID REFERENCES Rol(idRol)
+);
+
+-- =======================================
+-- TABLA: Colegio
+-- =======================================
+CREATE TABLE Colegio (
+    idColegio UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    nombre VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(100),
+    direccion VARCHAR(200),
+    codigoUnico VARCHAR(50),
+    idUsuario UUID REFERENCES Usuario(idUsuario)
+);
+
+-- =======================================
+-- TABLA: Actividades
+-- =======================================
+CREATE TABLE Actividades (
+    idActividad UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    idUsuario UUID REFERENCES Usuario(idUsuario),
+    titulo VARCHAR(150),
+    descripcion TEXT,
+    fechaEntrega DATE,
+    fechaFin DATE,
+    recursos TEXT,
+    estado VARCHAR(50),
+    nivelEducativo VARCHAR(50)
+);
+
+-- =======================================
+-- TABLA: Entrega
+-- =======================================
+CREATE TABLE Entrega (
+    idEntrega UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    idUsuario UUID REFERENCES Usuario(idUsuario),
+    idActividad UUID REFERENCES Actividades(idActividad),
+    archivo TEXT,
+    fechaEntrega DATE,
+    estado VARCHAR(50),
+    calificacion DECIMAL(5,2),
+    descripcion TEXT,
+    comentario TEXT
+);
+
+-- =======================================
+-- TABLA: Analisis
+-- =======================================
+CREATE TABLE Analisis (
+    idAnalisis UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    idEntrega UUID REFERENCES Entrega(idEntrega),
+    porcentajeIA DECIMAL(5,2),
+    descripcion TEXT,
+    reincidencia BOOLEAN,
+    medidasTomadas TEXT,
+    impacto TEXT
+);
+
+-- =======================================
+-- TABLA: Clasificacion
+-- =======================================
+CREATE TABLE Clasificacion (
+    idClasificacion UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    idAnalisis UUID REFERENCES Analisis(idAnalisis),
+    tipoUso VARCHAR(100),
+    gravedad VARCHAR(50),
+    IAUsado BOOLEAN,
+    estado VARCHAR(50)
+);
+
+-- =======================================
+-- TABLA: Reportes
+-- =======================================
+CREATE TABLE Reportes (
+    idReporte UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    idColegio UUID REFERENCES Colegio(idColegio),
+    idDepartamento UUID REFERENCES Departamento(idDepartamento),
+    idUsuario UUID REFERENCES Usuario(idUsuario),
+    idClasificacion UUID REFERENCES Clasificacion(idClasificacion),
+    fechaReporte DATE DEFAULT CURRENT_DATE
+);
+
+-- =======================================
+-- TABLA: Historial
+-- =======================================
+CREATE TABLE Historial (
+    idHistorial UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    idReporte UUID REFERENCES Reportes(idReporte),
+    fechaRegistro TIMESTAMP DEFAULT NOW()
+);
+
+-- =======================================
+-- DESACTIVAR RLS EN TODAS LAS TABLAS
+-- =======================================
+ALTER TABLE Regional DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Departamento DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Rol DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Usuario DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Colegio DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Actividades DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Entrega DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Analisis DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Clasificacion DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Reportes DISABLE ROW LEVEL SECURITY;
+ALTER TABLE Historial DISABLE ROW LEVEL SECURITY;
